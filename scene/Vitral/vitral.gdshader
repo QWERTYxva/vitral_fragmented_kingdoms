@@ -4,78 +4,41 @@ shader_type canvas_item;
 uniform vec3 encendido = vec3(0.0);
 // Punto desde el que se extiende la luz, en píxeles.
 uniform vec2 origen = vec2(160.0, 90.0);
+// R: color al que pertenece el vidrio (0 = piedra o plomo). GB: su centro.
+uniform sampler2D mapa : filter_nearest;
 
 const vec2 PANTALLA = vec2(320.0, 180.0);
-const float PIEZA = 30.0;   // tamaño medio de cada cristal
-const float PLOMO = 1.0;    // media anchura de las líneas
 const float ALCANCE = 400.0;
 
-const vec3 AZUL = vec3(0.13, 0.38, 0.92);
-const vec3 ROJO = vec3(0.88, 0.14, 0.24);
-const vec3 AMARILLO = vec3(1.1, 0.78, 0.16);
-
-vec2 azar2(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.xx + q.yz) * q.zy);
+// Rayo de luz que baja en diagonal desde una ventana.
+float rayo(vec2 px, float centro, float ancho) {
+	float baja = max(px.y - 60.0, 0.0);
+	float d = abs(px.x - centro - baja * 0.45) - ancho - baja * 0.1;
+	return step(60.0, px.y) * step(px.y, 176.0) * (step(d, 0.0) * 0.6 + step(d, -6.0) * 0.4);
 }
 
 void fragment() {
 	vec2 px = floor(UV * PANTALLA) + 0.5;
-	vec2 p = px / PIEZA;
-	vec2 celda = floor(p);
+	vec3 color = texture(TEXTURE, UV).rgb;
+	vec3 dato = texture(mapa, UV).rgb;
+	int familia = int(round(dato.r * 255.0 / 80.0));
 
-	// Pieza de cristal más cercana.
-	float cerca = 100.0;
-	vec2 id = celda;
-	vec2 centro = p;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 c = celda + vec2(float(x), float(y));
-			vec2 q = c + 0.1 + 0.8 * azar2(c);
-			float d = distance(p, q);
-			if (d < cerca) { cerca = d; id = c; centro = q; }
-		}
-	}
-	// Distancia al borde con las piezas vecinas: ahí va el plomo.
-	float borde = 100.0;
-	for (int y = -2; y <= 2; y++) {
-		for (int x = -2; x <= 2; x++) {
-			vec2 c = id + vec2(float(x), float(y));
-			vec2 q = c + 0.1 + 0.8 * azar2(c);
-			if (distance(q, centro) > 0.001) {
-				borde = min(borde, dot((centro + q) * 0.5 - p, normalize(q - centro)));
-			}
+	if (familia > 0) {
+		float progreso = familia == 1 ? encendido.x : (familia == 2 ? encendido.y : encendido.z);
+		// La luz avanza desde el origen y enciende los vidrios enteros.
+		float frente = progreso * ALCANCE - distance(dato.gb * PANTALLA, origen);
+		float luz = progreso >= 1.0 ? 1.0 : clamp(frente / 30.0, 0.0, 1.0);
+		float l = dot(color, vec3(0.35, 0.5, 0.15));
+		vec3 gris = (0.07 + l * 0.72) * vec3(0.93, 0.96, 1.1);
+		color = mix(gris, color, luz);
+		if (progreso < 1.0) {
+			color += vec3(0.35) * luz * (1.0 - smoothstep(30.0, 90.0, frente));
 		}
 	}
 
-	vec2 r = azar2(id + 71.0);
-	float tono = mix(0.72, 1.0, r.y);
-	vec3 color;
-	float progreso;
-	if (r.x < 0.36) { color = AZUL; progreso = encendido.x; }
-	else if (r.x < 0.68) { color = ROJO; progreso = encendido.y; }
-	else { color = AMARILLO; progreso = encendido.z; }
-
-	// La luz avanza desde el origen y enciende las piezas enteras.
-	float radio = progreso * ALCANCE;
-	float d_origen = distance(centro * PIEZA, origen);
-	float luz = progreso >= 1.0 ? 1.0 : clamp((radio - d_origen) / 30.0, 0.0, 1.0);
-
-	// Más claro hacia el centro de la ventana y hacia el borde superior de cada pieza.
-	float ventana = 1.0 - 0.45 * smoothstep(40.0, 190.0, distance(px, vec2(160.0, 70.0)));
-	float relieve = 1.0 + 0.25 * floor(clamp((centro.y - p.y) * 2.0 + 0.5, 0.0, 1.0) * 3.0) / 3.0;
-	vec3 gris = mix(vec3(0.20, 0.21, 0.27), vec3(0.42, 0.44, 0.52), r.y * r.y);
-	vec3 vivo = color * tono * 0.62;
-	vec3 salida = mix(gris, vivo, luz) * ventana * relieve;
-	// Destello en el frente de la luz.
-	if (progreso < 1.0) {
-		salida += vec3(0.35) * luz * (1.0 - smoothstep(30.0, 90.0, radio - d_origen));
-	}
-	// Reflejo diagonal del cristal.
-	float brillo = step(0.86, fract((px.x + px.y) / 46.0 + r.x * 3.0));
-	salida *= 1.0 + 0.16 * brillo;
-	// El plomo, y la franja de 4 px que queda bajo la última fila de tiles.
-	if (borde * PIEZA < PLOMO || px.y > 176.0) { salida = vec3(0.035, 0.03, 0.055); }
-	COLOR = vec4(salida, 1.0);
+	vec3 apagado = vec3(0.50, 0.52, 0.62);
+	color += 0.085 * rayo(px, 54.0, 25.0) * mix(apagado, vec3(0.35, 0.45, 1.3), encendido.x);
+	color += 0.085 * rayo(px, 160.0, 38.0) * mix(apagado, vec3(1.3, 0.35, 0.45), encendido.y);
+	color += 0.085 * rayo(px, 266.0, 25.0) * mix(apagado, vec3(1.2, 0.85, 0.35), encendido.z);
+	COLOR = vec4(color, 1.0);
 }

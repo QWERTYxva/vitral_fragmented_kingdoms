@@ -1,9 +1,11 @@
 # Vitral.gd
-# Guarda qué colores ha recuperado el mundo. Todas las salas comparten el mismo
-# material de fondo, así que al encender un color cambian todas a la vez.
+# Guarda qué colores ha recuperado el mundo. Todas las salas comparten los mismos
+# materiales, así que al encender un color cambian todas a la vez.
 extends Node
 
-const MATERIAL: ShaderMaterial = preload("res://scene/Vitral/vitral_material.tres")
+const FONDO: ShaderMaterial = preload("res://scene/Vitral/vitral_material.tres")
+# Capa del jugador y cristales rotos.
+const TINTE: ShaderMaterial = preload("res://scene/Vitral/tinte_material.tres")
 const COLORES: Array[String] = ["azul", "rojo", "amarillo"]
 const DURACION: float = 1.4
 
@@ -21,7 +23,7 @@ func recuperar(color: String, origen: Vector2) -> void:
 	if tiene(color) or not color in COLORES:
 		return
 	recuperados.append(color)
-	MATERIAL.set_shader_parameter("origen", origen)
+	FONDO.set_shader_parameter("origen", origen)
 	create_tween().tween_method(_encender.bind(COLORES.find(color)), 0.0, 1.0, DURACION)
 
 func _encender(valor: float, indice: int) -> void:
@@ -29,4 +31,5 @@ func _encender(valor: float, indice: int) -> void:
 	_actualizar()
 
 func _actualizar() -> void:
-	MATERIAL.set_shader_parameter("encendido", encendido)
+	FONDO.set_shader_parameter("encendido", encendido)
+	TINTE.set_shader_parameter("encendido", encendido)

@@ -1,13 +1,14 @@
-[gd_scene load_steps=60 format=3 uid="uid://d2uada60qiwjx"]
+[gd_scene load_steps=61 format=3 uid="uid://d2uada60qiwjx"]
 
 [ext_resource type="Script" uid="uid://b0s0mg5jki2ag" path="res://scene/Player/player.gd" id="1_8uvvx"]
-[ext_resource type="Texture2D" uid="uid://ciy7xhagag8p2" path="res://assets/SpriteSheets/Outlined_6_Cat_Dash-Sheet.png" id="2_41w3l"]
-[ext_resource type="Texture2D" uid="uid://bxcdpc7nmkhd" path="res://assets/SpriteSheets/Outlined_4_Cat_Fall-Sheet.png" id="3_co0lx"]
-[ext_resource type="Texture2D" uid="uid://xb2yqtbehn10" path="res://assets/SpriteSheets/Outlined_1_Cat_Idle-Sheet.png" id="4_kidpo"]
-[ext_resource type="Texture2D" uid="uid://6xklscjnlyfk" path="res://assets/SpriteSheets/Outlined_3_Cat_Jump-Sheet.png" id="5_rvfjl"]
-[ext_resource type="Texture2D" uid="uid://c3scge182qobq" path="res://assets/SpriteSheets/Outlined_2_Cat_Run-Sheet.png" id="8_d52sb"]
-[ext_resource type="Texture2D" uid="uid://dkgpmgwxg1cs6" path="res://assets/SpriteSheets/Outlined_5_Cat_Wall_Slide-Sheet.png" id="9_38fwo"]
-[ext_resource type="Texture2D" uid="uid://dod2fte2spl4x" path="res://assets/SpriteSheets/Outlined_18_Cat_Death-Sheet.png" id="10_death"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/dash.png" id="2_41w3l"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/fall.png" id="3_co0lx"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/idle.png" id="4_kidpo"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/jump.png" id="5_rvfjl"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/run.png" id="8_d52sb"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/wallslide.png" id="9_38fwo"]
+[ext_resource type="Texture2D" path="res://assets/Encapuchado/death.png" id="10_death"]
+[ext_resource type="Material" path="res://scene/Vitral/tinte_material.tres" id="11_tinte"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_op7ga"]
 atlas = ExtResource("2_41w3l")
@@ -373,6 +374,7 @@ size = Vector2(7, 13)
 script = ExtResource("1_8uvvx")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+material = ExtResource("11_tinte")
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_yem3p")
 animation = &"wallslide"

@@ -29,9 +29,11 @@ Generar plataformas al azar se descarta: da salas injustas o imposibles.
 
 ## Aspecto
 
-- Fondo: vitral geométrico con líneas de plomo que se enciende por colores.
-- Suelo y paredes: siluetas oscuras con el borde claro.
-- Peligros: cristales rotos, siempre destacados aunque falten colores. Sin calaveras.
+- Escenario: una catedral de piedra. Los ventanales son el vitral y se encienden por colores,
+  igual que los rayos de luz que entran por ellos.
+- Personaje: un encapuchado cuya capa tiene un paño por fragmento.
+- Peligros: cristales rotos, claros y con contorno aunque falten colores. Sin calaveras.
+- El arte se genera con `herramientas/generar_arte.py`.
 
 ## Fases
 
