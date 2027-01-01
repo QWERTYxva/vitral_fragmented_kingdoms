@@ -15,6 +15,8 @@ func _on_body_entered(body):
 		
 		# Añadimos el ítem al inventario global.
 		PlayerInventory.add_item(item_name)
+		# El fragmento azul devuelve su color a todas las salas.
+		Vitral.recuperar("azul", get_global_transform_with_canvas().origin)
 		
 		# Aquí podrías añadir un sonido de "poder adquirido".
 		# Ejemplo: $PickupSound.play()

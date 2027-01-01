@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://scene/Vitral/vitral_material.tres" id="1_mat"]
+[ext_resource type="Texture2D" path="res://assets/Catedral/catedral.png" id="2_catedral"]
+
+[node name="FondoVitral" type="CanvasLayer"]
+layer = -10
+
+[node name="Catedral" type="TextureRect" parent="."]
+material = ExtResource("1_mat")
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("2_catedral")
