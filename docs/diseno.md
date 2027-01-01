@@ -31,7 +31,7 @@ Generar plataformas al azar se descarta: da salas injustas o imposibles.
 
 - Fondo: vitral geométrico con líneas de plomo que se enciende por colores.
 - Suelo y paredes: siluetas oscuras con el borde claro.
-- Peligros: siempre destacados, aunque falten colores.
+- Peligros: cristales rotos, siempre destacados aunque falten colores. Sin calaveras.
 
 ## Fases
 
