@@ -27,7 +27,12 @@ var gravity: float = 900
 var has_dash: bool = true
 var has_wall_jump: bool = true
 
+# Si el jugador baja de esta altura, se ha caído del mapa.
+@export var fall_limit_y: float = 220.0
+
 # --- VARIABLES INTERNAS DE CONTROL ---
+var is_dead: bool = false
+var spawn_position: Vector2
 var jumps_left: int = 0
 var is_dashing: bool = false
 var dashes_used: int = 0
@@ -38,8 +43,18 @@ var can_double_dash: bool = true
 @onready var dash_timer: Timer = $DashTimer
 @onready var double_dash_cooldown_timer: Timer = $DoubleDashCooldownTimer
 
+# --- FUNCIÓN DE INICIO ---
+func _ready() -> void:
+	spawn_position = global_position
+
 # --- BUCLE PRINCIPAL DE FÍSICAS ---
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	if global_position.y > fall_limit_y:
+		respawn()
+		return
+
 	if not is_dashing:
 		apply_gravity(delta)
 
@@ -184,7 +199,35 @@ func update_animation() -> void:
 		else:
 			animated_sprite.play("idle")
 
+# --- MUERTE Y REAPARICIÓN ---
+func die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	animated_sprite.offset.x = 0
+	animated_sprite.play("death")
+	await animated_sprite.animation_finished
+	respawn()
+
+# Los ítems recogidos se conservan al morir.
+func respawn() -> void:
+	dash_timer.stop()
+	double_dash_cooldown_timer.stop()
+	is_dashing = false
+	dashes_used = 0
+	can_double_dash = true
+	jumps_left = 0
+	velocity = Vector2.ZERO
+	global_position = spawn_position
+	animated_sprite.flip_h = false
+	animated_sprite.play("idle")
+	is_dead = false
+
 # --- CONEXIÓN DE SEÑALES ---
+# El Hurtbox solo detecta la capa 2: los tiles mortales del TileSet.
+func _on_hurtbox_body_entered(_body: Node2D) -> void:
+	die()
+
 func _on_dash_timer_timeout() -> void:
 	is_dashing = false
 
