@@ -23,9 +23,22 @@ en todas las salas y da un poder. Al reunir los tres se completa el vitral.
 
 ## Mapa
 
-Unas 15 salas en tres zonas, una por fragmento. Las salas se hacen a mano (una
-escena de una pantalla cada una) y el juego las elige y conecta al azar.
+`scene/Partida/Generador.gd` coloca 14 salas en árbol: inicio, retos y fragmento azul; una
+puerta que exige el doble dash; y detrás más retos, los otros dos fragmentos y el final.
+Las salas se hacen a mano (una escena de una pantalla cada una) y se eligen al azar.
 Generar plataformas al azar se descarta: da salas injustas o imposibles.
+
+Para añadir una sala: clic derecho en `scene/Salas/sala_base.tscn` > Nueva escena heredada,
+pintar el TileMap, marcar salidas y tipo, y guardarla en `scene/Salas`. Entra sola en el mapa.
+
+Piezas: piedra, repisas que se atraviesan desde abajo, repisas de vidrio que se rompen,
+cristales en suelo, techo y paredes, y destellos que recargan el dash.
+
+## Pruebas
+
+- `pruebas/explorar_salas.tscn`: juega solo cada sala y comprueba que se puede pasar, y que
+  la puerta no se cruza sin el doble dash.
+- `pruebas/partida_completa.tscn`: 2000 mapas y una partida de principio a fin.
 
 ## Aspecto
 
@@ -37,9 +50,9 @@ Generar plataformas al azar se descarta: da salas injustas o imposibles.
 
 ## Fases
 
-1. Vitral y cambio de color en las dos pantallas actuales.
-2. Mapa aleatorio, minimapa y código de partida.
+1. Hecho: vitral y cambio de color.
+2. Hecho: mapa aleatorio, minimapa, código, sala final, tiempo y muertes.
 3. Golpe al suelo y doble salto, con salas que los usen.
-4. Sala final, tiempo y muertes.
+4. Un mapa de tres zonas, una por poder, y más salas.
 
 Fuera por ahora: enemigos, tienda y guardar la partida al cerrar.

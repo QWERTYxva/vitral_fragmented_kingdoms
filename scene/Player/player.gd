@@ -3,6 +3,8 @@
 
 extends CharacterBody2D
 
+signal murio
+
 # --- CONSTANTES DE MOVIMIENTO ---
 const SPEED: float = 150.0
 const JUMP_VELOCITY: float = -250.0
@@ -57,6 +59,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if global_position.y > fall_limit_y:
+		murio.emit()
 		respawn()
 		return
 
@@ -180,6 +183,10 @@ func handle_dash() -> void:
 			can_double_dash = false
 			double_dash_cooldown_timer.start()
 
+# Lo llaman los destellos.
+func recargar_dash() -> void:
+	dashes_used = 0
+
 func perform_dash():
 	is_dashing = true
 	dashes_used += 1
@@ -219,6 +226,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	murio.emit()
 	animated_sprite.offset.x = 0
 	animated_sprite.play("death")
 	await animated_sprite.animation_finished
@@ -238,6 +246,12 @@ func respawn() -> void:
 	animated_sprite.flip_h = false
 	animated_sprite.play("idle")
 	is_dead = false
+
+# Al completar el vitral el jugador se queda quieto.
+func celebrar() -> void:
+	set_physics_process(false)
+	animated_sprite.offset.x = 0
+	animated_sprite.play("idle")
 
 # --- CONEXIÓN DE SEÑALES ---
 # El Hurtbox solo detecta la capa 2: los tiles mortales del TileSet.
