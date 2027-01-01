@@ -19,6 +19,8 @@ const AIR_CONTROL: float = 0.2
 
 # --- CONSTANTES DE HABILIDADES ---
 const MAX_JUMPS: int = 1
+# Margen para saltar justo después de salirse de un borde.
+const COYOTE_TIME: float = 0.1
 
 # --- VARIABLES DE FÍSICA ---
 var gravity: float = 900
@@ -33,7 +35,10 @@ var has_wall_jump: bool = true
 # --- VARIABLES INTERNAS DE CONTROL ---
 var is_dead: bool = false
 var spawn_position: Vector2
+# Al aparecer se ignora la dirección hasta soltarla, para no correr a ciegas.
+var wait_for_release: bool = false
 var jumps_left: int = 0
+var coyote_left: float = 0.0
 var is_dashing: bool = false
 var dashes_used: int = 0
 var can_double_dash: bool = true
@@ -60,11 +65,17 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
+		coyote_left = COYOTE_TIME
 		# Durante el dash no se recarga: si no, un dash por el suelo sería infinito.
 		if not is_dashing:
 			dashes_used = 0
 		if double_dash_cooldown_timer.is_stopped():
 			can_double_dash = true
+	else:
+		coyote_left -= delta
+		if coyote_left <= 0.0:
+			# Ya estás en el aire: se pierde el salto de suelo.
+			jumps_left = min(jumps_left, MAX_JUMPS - 1)
 
 	handle_jump()
 	handle_dash()
@@ -118,6 +129,10 @@ func handle_movement() -> void:
 		return
 
 	var input_dir: float = Input.get_axis("move_left", "move_right")
+	if wait_for_release:
+		if input_dir == 0:
+			wait_for_release = false
+		input_dir = 0.0
 	var target_velocity_x = input_dir * SPEED
 	
 	# Si estás en el suelo, el control es 100% instantáneo.
@@ -219,6 +234,7 @@ func respawn() -> void:
 	jumps_left = 0
 	velocity = Vector2.ZERO
 	global_position = spawn_position
+	wait_for_release = true
 	animated_sprite.flip_h = false
 	animated_sprite.play("idle")
 	is_dead = false
