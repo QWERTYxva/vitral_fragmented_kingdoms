@@ -1,4 +1,4 @@
-[gd_scene load_steps=49 format=3 uid="uid://d2uada60qiwjx"]
+[gd_scene load_steps=60 format=3 uid="uid://d2uada60qiwjx"]
 
 [ext_resource type="Script" uid="uid://b0s0mg5jki2ag" path="res://scene/Player/player.gd" id="1_8uvvx"]
 [ext_resource type="Texture2D" uid="uid://ciy7xhagag8p2" path="res://assets/SpriteSheets/Outlined_6_Cat_Dash-Sheet.png" id="2_41w3l"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://6xklscjnlyfk" path="res://assets/SpriteSheets/Outlined_3_Cat_Jump-Sheet.png" id="5_rvfjl"]
 [ext_resource type="Texture2D" uid="uid://c3scge182qobq" path="res://assets/SpriteSheets/Outlined_2_Cat_Run-Sheet.png" id="8_d52sb"]
 [ext_resource type="Texture2D" uid="uid://dkgpmgwxg1cs6" path="res://assets/SpriteSheets/Outlined_5_Cat_Wall_Slide-Sheet.png" id="9_38fwo"]
+[ext_resource type="Texture2D" uid="uid://dod2fte2spl4x" path="res://assets/SpriteSheets/Outlined_18_Cat_Death-Sheet.png" id="10_death"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_op7ga"]
 atlas = ExtResource("2_41w3l")
@@ -144,6 +145,42 @@ region = Rect2(64, 0, 32, 32)
 atlas = ExtResource("9_38fwo")
 region = Rect2(96, 0, 32, 32)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_death0"]
+atlas = ExtResource("10_death")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death1"]
+atlas = ExtResource("10_death")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death2"]
+atlas = ExtResource("10_death")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death3"]
+atlas = ExtResource("10_death")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death4"]
+atlas = ExtResource("10_death")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death5"]
+atlas = ExtResource("10_death")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death6"]
+atlas = ExtResource("10_death")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death7"]
+atlas = ExtResource("10_death")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death8"]
+atlas = ExtResource("10_death")
+region = Rect2(256, 0, 32, 32)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_yem3p"]
 animations = [{
 "frames": [{
@@ -162,6 +199,38 @@ animations = [{
 "loop": true,
 "name": &"dash",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death8")
+}],
+"loop": false,
+"name": &"death",
+"speed": 24.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -297,6 +366,9 @@ size = Vector2(8, 17)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kidpo"]
 size = Vector2(10, 19)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(7, 13)
+
 [node name="Player" type="CharacterBody2D" groups=["Player"]]
 script = ExtResource("1_8uvvx")
 
@@ -318,7 +390,7 @@ shape = SubResource("RectangleShape2D_i0aa2")
 
 [node name="CollisionDash" type="CollisionShape2D" parent="."]
 visible = false
-position = Vector2(0, 5)
+position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_8uvvx")
 
 [node name="CollisionJump" type="CollisionShape2D" parent="."]
@@ -337,10 +409,22 @@ position = Vector2(4, 2.5)
 shape = SubResource("RectangleShape2D_kidpo")
 one_way_collision_margin = 0.0
 
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+visible = false
+position = Vector2(0, 4.5)
+shape = SubResource("RectangleShape2D_hurt")
+
 [node name="DashTimer" type="Timer" parent="."]
 wait_time = 0.15
 one_shot = true
 
 [node name="DoubleDashCooldownTimer" type="Timer" parent="."]
+one_shot = true
 
+[connection signal="body_entered" from="Hurtbox" to="." method="_on_hurtbox_body_entered"]
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
+[connection signal="timeout" from="DoubleDashCooldownTimer" to="." method="_on_double_dash_cooldown_timer_timeout"]
