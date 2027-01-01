@@ -1,6 +1,6 @@
 [gd_resource type="TileSet" load_steps=3 format=3 uid="uid://c1fns04m2vpmo"]
 
-[ext_resource type="Texture2D" uid="uid://b2jtawy4e4y7v" path="res://assets/Tilemap/monochrome_tilemap_packed.png" id="1_3soql"]
+[ext_resource type="Texture2D" path="res://assets/Tilemap/vitral_tilemap.png" id="1_3soql"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lgngo"]
 texture = ExtResource("1_3soql")
@@ -368,8 +368,10 @@ texture = ExtResource("1_3soql")
 16:17/0 = 0
 16:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 17:17/0 = 0
+17:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 18:17/0 = 0
 19:17/0 = 0
+19:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:18/0 = 0
 1:18/0 = 0
 2:18/0 = 0
@@ -390,8 +392,10 @@ texture = ExtResource("1_3soql")
 16:18/0 = 0
 16:18/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 17:18/0 = 0
+17:18/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 18:18/0 = 0
 19:18/0 = 0
+19:18/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:19/0 = 0
 1:19/0 = 0
 2:19/0 = 0

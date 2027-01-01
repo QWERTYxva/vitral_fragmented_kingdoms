@@ -1,7 +1,7 @@
 [gd_scene load_steps=10 format=3 uid="uid://cka20q0h7iwjc"]
 
 [ext_resource type="Script" path="res://scene/Items/Meta.gd" id="1_meta"]
-[ext_resource type="Texture2D" uid="uid://biyphq3eennk1" path="res://assets/SpriteSheets/fragment-Sheet.png" id="2_vscn8"]
+[ext_resource type="Texture2D" path="res://assets/SpriteSheets/fragment_amarillo-Sheet.png" id="2_vscn8"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ubrrf"]
 atlas = ExtResource("2_vscn8")
@@ -53,7 +53,6 @@ size = Vector2(8, 24)
 script = ExtResource("1_meta")
 
 [node name="Fragmento" type="AnimatedSprite2D" parent="."]
-modulate = Color(1, 0.8, 0.3, 1)
 scale = Vector2(0.5625, 0.5625)
 sprite_frames = SubResource("SpriteFrames_461xc")
 autoplay = "default"
