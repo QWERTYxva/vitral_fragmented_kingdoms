@@ -318,7 +318,7 @@ shape = SubResource("RectangleShape2D_i0aa2")
 
 [node name="CollisionDash" type="CollisionShape2D" parent="."]
 visible = false
-position = Vector2(0, 5)
+position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_8uvvx")
 
 [node name="CollisionJump" type="CollisionShape2D" parent="."]
@@ -342,5 +342,7 @@ wait_time = 0.15
 one_shot = true
 
 [node name="DoubleDashCooldownTimer" type="Timer" parent="."]
+one_shot = true
 
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
+[connection signal="timeout" from="DoubleDashCooldownTimer" to="." method="_on_double_dash_cooldown_timer_timeout"]

@@ -8,6 +8,7 @@ const SPEED: float = 150.0
 const JUMP_VELOCITY: float = -250.0
 const DASH_SPEED: float = 300.0
 const WALL_JUMP_VELOCITY: Vector2 = Vector2(400.0, -220.0)
+const WALL_SLIDE_SPEED: float = 90.0
 
 # ¡LA CONSTANTE CLAVE!
 # Controla qué tan rápido tomas el control en el aire después de un wall jump.
@@ -28,7 +29,6 @@ var has_wall_jump: bool = true
 
 # --- VARIABLES INTERNAS DE CONTROL ---
 var jumps_left: int = 0
-var can_dash: bool = true
 var is_dashing: bool = false
 var dashes_used: int = 0
 var can_double_dash: bool = true
@@ -38,10 +38,6 @@ var can_double_dash: bool = true
 @onready var dash_timer: Timer = $DashTimer
 @onready var double_dash_cooldown_timer: Timer = $DoubleDashCooldownTimer
 
-# --- FUNCIÓN DE INICIO ---
-func _ready():
-	PlayerInventory.add_item("double_dash_cooldown")
-
 # --- BUCLE PRINCIPAL DE FÍSICAS ---
 func _physics_process(delta: float) -> void:
 	if not is_dashing:
@@ -49,14 +45,16 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
-		can_dash = true
-		dashes_used = 0
+		# Durante el dash no se recarga: si no, un dash por el suelo sería infinito.
+		if not is_dashing:
+			dashes_used = 0
 		if double_dash_cooldown_timer.is_stopped():
 			can_double_dash = true
 
 	handle_jump()
 	handle_dash()
 	handle_movement()
+	handle_wall_interaction()
 	
 	update_collision()
 	move_and_slide()
@@ -77,7 +75,9 @@ func update_collision() -> void:
 	elif not is_on_floor():
 		if is_pushing_wall and velocity.y > 0:
 			$CollisionWallSlide.disabled = false
-			var collision_offset_x: float = 4.0
+			# Deja el borde de esta colisión alineado con el de CollisionFall,
+			# para que no se meta dentro de la pared al cambiar de una a otra.
+			var collision_offset_x: float = -1.0
 			if animated_sprite.flip_h:
 				$CollisionWallSlide.position.x = -collision_offset_x
 			else:
@@ -134,16 +134,17 @@ func handle_jump() -> void:
 		return
 
 func handle_wall_interaction() -> void:
+	if is_dashing:
+		return
 	var is_pushing_wall = is_on_wall() and sign(Input.get_axis("move_left", "move_right")) == -sign(get_wall_normal().x)
 	if is_pushing_wall and not is_on_floor() and has_wall_jump and velocity.y > 0:
-		velocity.y = gravity * 0.1
+		velocity.y = min(velocity.y, WALL_SLIDE_SPEED)
 
 # --- LÓGICA DE DASH ---
 func handle_dash() -> void:
-	if Input.is_action_just_pressed("dash"):
+	if has_dash and Input.is_action_just_pressed("dash"):
 		if dashes_used == 0:
 			perform_dash()
-			dashes_used += 1
 		elif dashes_used == 1 and PlayerInventory.has_item("double_dash_cooldown") and can_double_dash:
 			perform_dash()
 			can_double_dash = false
@@ -151,6 +152,7 @@ func handle_dash() -> void:
 
 func perform_dash():
 	is_dashing = true
+	dashes_used += 1
 	var dash_direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dash_direction == Vector2.ZERO:
 		dash_direction = Vector2(1 if not animated_sprite.flip_h else -1, 0)
@@ -167,7 +169,7 @@ func update_animation() -> void:
 		if is_pushing_wall and velocity.y > 0:
 			animated_sprite.play("wallslide")
 			animated_sprite.flip_h = get_wall_normal().x < 0
-			var wall_slide_sprite_offset = 6.0
+			var wall_slide_sprite_offset = 1.0
 			if animated_sprite.flip_h:
 				animated_sprite.offset.x = wall_slide_sprite_offset
 			else:
