@@ -8,6 +8,10 @@ var items: Dictionary = {
 	"ground_pound": false # Lo dejamos por si lo quieres reusar
 }
 
+func reiniciar() -> void:
+	for item in items:
+		items[item] = false
+
 func add_item(item_name: String):
 	if items.has(item_name):
 		items[item_name] = true

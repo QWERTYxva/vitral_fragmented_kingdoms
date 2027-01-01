@@ -11,8 +11,16 @@ const DURACION: float = 1.4
 
 var encendido: Vector3 = Vector3.ZERO
 var recuperados: Array[String] = []
+var animacion: Tween
 
 func _ready() -> void:
+	_actualizar()
+
+func reiniciar() -> void:
+	if animacion:
+		animacion.kill()
+	recuperados.clear()
+	encendido = Vector3.ZERO
 	_actualizar()
 
 func tiene(color: String) -> bool:
@@ -24,7 +32,8 @@ func recuperar(color: String, origen: Vector2) -> void:
 		return
 	recuperados.append(color)
 	FONDO.set_shader_parameter("origen", origen)
-	create_tween().tween_method(_encender.bind(COLORES.find(color)), 0.0, 1.0, DURACION)
+	animacion = create_tween()
+	animacion.tween_method(_encender.bind(COLORES.find(color)), 0.0, 1.0, DURACION)
 
 func _encender(valor: float, indice: int) -> void:
 	encendido[indice] = valor

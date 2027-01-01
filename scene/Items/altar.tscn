@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scene/Items/Altar.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a"]
+size = Vector2(28, 30)
+
+[node name="Altar" type="Area2D"]
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
+shape = SubResource("RectangleShape2D_a")
+
+[node name="Mensaje" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Fondo" type="ColorRect" parent="Mensaje"]
+offset_left = 60.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 84.0
+color = Color(0.04, 0.03, 0.08, 0.85)
+
+[node name="Label" type="Label" parent="Mensaje"]
+offset_left = 60.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

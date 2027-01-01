@@ -109,6 +109,15 @@ def tiles():
     tile(10, 16, 'abi'); tile(11, 16, 'ab'); tile(12, 16, 'abd')
     for tx, l in [(14, 'i'), (15, ''), (16, 'd')]:
         tile(tx, 17, 'a' + l); tile(tx, 18, l); tile(tx, 19, l)
+    tile(13, 17, 'aid'); tile(13, 18, 'id'); tile(13, 19, 'id')
+    # Repisa: se atraviesa desde abajo.
+    for y in range(16):
+        for x in range(16):
+            c = (0, 0, 0, 0)
+            if y == 0: c = rgb((.84, .78, .94))
+            elif y < 4: c = rgb((.46, .41, .58) if y < 3 else (.22, .19, .32))
+            elif y < 7 and x in (3, 4, 11, 12): c = rgb((.30, .265, .40))
+            im.putpixel((13 * 16 + x, 16 * 16 + y), c)
     # Marco de la sala, más oscuro para que no compita con el suelo.
     for tx, ty in [(17, 17), (19, 17), (17, 19), (19, 19), (18, 17), (18, 19), (17, 18), (19, 18)]:
         tile(tx, ty, k=.55)
